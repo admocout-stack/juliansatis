@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Panel</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#0f172a;
+    color:white;
+}
+
+header{
+    background:#020617;
+    padding:20px;
+    text-align:center;
+    font-size:24px;
+    font-weight:bold;
+}
+
+.container{
+    padding:20px;
+}
+
+.card{
+    background:#1e293b;
+    margin:10px 0;
+    padding:15px;
+    border-radius:10px;
+}
+
+.price{
+    color:#22c55e;
+    font-weight:bold;
+}
+
+.btn{
+    display:inline-block;
+    margin-top:10px;
+    padding:10px 15px;
+    background:#3b82f6;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.btn:hover{
+    background:#2563eb;
+}
+
+.cart{
+    position:fixed;
+    bottom:10px;
+    right:10px;
+    background:#111827;
+    padding:15px;
+    border-radius:10px;
+}
+
+input{
+    padding:10px;
+    width:100%;
+    margin-top:10px;
+    border-radius:8px;
+    border:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>🚀 Hizmet Market</header>
+
+<div class="container" id="products"></div>
+
+<div class="cart">
+<h4>🛒 Sepet</h4>
+<div id="cartList"></div>
+<p><b id="total">Toplam: 0₺</b></p>
+
+<input id="username" placeholder="Telegram kullanıcı adın">
+
+<button class="btn" onclick="sendOrder()">Siparişi Gönder</button>
+</div>
+
+<script>
+
+// ⚙️ AYARLAR
+const BOT_TOKEN = "8027276690:AAHN9FyJmmLGA4UFGkRGirNI_ntQAhPdNP4";
+const ADMIN_ID = "8538706273";
+
+// Ürünler
+const products = [
+    {name:"Askıya Alındı", price:500},
+    {name:"Kalıcı Kapatıldı", price:2000},
+    {name:"İstek Kapatma", price:1000},
+    {name:"Mavi Tik", price:1500},
+    {name:"Kilit Hesap", price:2500},
+    {name:"İsim Silme", price:500}
+];
+
+let cart = [];
+
+// Ürünleri yükle
+const container = document.getElementById("products");
+
+products.forEach((p,i)=>{
+    container.innerHTML += `
+    <div class="card">
+        <h3>${p.name}</h3>
+        <p class="price">${p.price}₺</p>
+        <button class="btn" onclick="addCart(${i})">Sepete Ekle</button>
+    </div>
+    `;
+});
+
+// Sepet ekleme
+function addCart(i){
+    cart.push(products[i]);
+    updateCart();
+}
+
+// Sepeti güncelle
+function updateCart(){
+    let list = document.getElementById("cartList");
+    let total = 0;
+    list.innerHTML = "";
+
+    cart.forEach(p=>{
+        list.innerHTML += `<p>${p.name} - ${p.price}₺</p>`;
+        total += p.price;
+    });
+
+    document.getElementById("total").innerText = "Toplam: "+total+"₺";
+}
+
+// Telegram gönder
+function sendOrder(){
+    let username = document.getElementById("username").value;
+
+    if(cart.length == 0){
+        alert("Sepet boş");
+        return;
+    }
+
+    let text = "🛒 YENİ SİPARİŞ\n";
+    text += "👤 @" + username + "\n\n";
+
+    let total = 0;
+
+    cart.forEach(p=>{
+        text += p.name + " - " + p.price + "₺\n";
+        total += p.price;
+    });
+
+    text += "\n💰 Toplam: " + total + "₺";
+
+    fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,{
+        method:"POST",
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+            chat_id:ADMIN_ID,
+            text:text
+        })
+    });
+
+    alert("Sipariş gönderildi!");
+    cart = [];
+    updateCart();
+}
+
+</script>
+
+</body>
+</html>
